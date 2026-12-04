@@ -90,9 +90,6 @@ Thumbs.db
 *.ckpt
 *.bin
 
-# Ignore full raw directory contents except .gitkeep
-data/raw/*
-!data/raw/.gitkeep
 
 # Ignore generated processed artifacts except .gitkeep
 data/processed/*
