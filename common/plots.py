@@ -1,6 +1,7 @@
 import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
+import statsmodels.api as sm
 def plot_counts(df, columns, ncols=2, figsize_per_plot=(5, 4), color="steelblue"):
     nrows = -(-len(columns) // ncols)   
     fig, axes = plt.subplots(
@@ -105,3 +106,40 @@ def plot_corr_heatmap(df, columns, method="spearman", figsize=(8, 6),
     plt.show()
 
     return corr
+def plot_resid_diagnostics(fitted, resid, bins=40, figsize=(15, 4), color="steelblue"):
+    fig, axes = plt.subplots(1, 3, figsize=figsize)
+
+    sns.scatterplot(x=fitted, y=resid, ax=axes[0], alpha=0.5, s=15, color=color)
+    axes[0].axhline(0, color="red", ls="--")
+    axes[0].set(title="Residuals vs Fitted", xlabel="Fitted", ylabel="Residual")
+
+    sns.histplot(resid, bins=bins, kde=True, ax=axes[1], color=color)
+    axes[1].set(title="Residual histogram", xlabel="Residual")
+
+    sm.qqplot(resid, line="s", ax=axes[2], markersize=3)
+    axes[2].set_title("Normal Q-Q")
+
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_resid_vs_x(df, columns, resid, ncols=3, figsize_per_plot=(4.5, 3.5),
+                    alpha=0.5, s=15, color="steelblue"):
+    nrows = -(-len(columns) // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols,
+        figsize=(figsize_per_plot[0] * ncols, figsize_per_plot[1] * nrows),
+        squeeze=False,
+    )
+    axes = axes.flatten()
+
+    for ax, col in zip(axes, columns):
+        sns.scatterplot(x=df[col], y=resid, ax=ax, alpha=alpha, s=s, color=color)
+        ax.axhline(0, color="red", ls="--")
+        ax.set(title=f"Residual vs {col}", xlabel=col, ylabel="Residual")
+
+    for ax in axes[len(columns):]:
+        ax.set_visible(False)
+
+    plt.tight_layout()
+    plt.show()
