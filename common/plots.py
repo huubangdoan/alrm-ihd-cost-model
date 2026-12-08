@@ -44,6 +44,31 @@ def plot_boxplots(df, columns, ncols=3, figsize_per_plot=(4, 3.5), color="steelb
 
     plt.tight_layout()
     plt.show()
+
+
+def plot_histograms(df, columns, ncols=3, bins=30, kde=False,
+                    figsize_per_plot=(4.5, 3.5), color="steelblue"):
+    nrows = -(-len(columns) // ncols)
+    fig, axes = plt.subplots(
+        nrows, ncols,
+        figsize=(figsize_per_plot[0] * ncols, figsize_per_plot[1] * nrows),
+        squeeze=False,
+    )
+    axes = axes.flatten()
+
+    for ax, col in zip(axes, columns):
+        sns.histplot(data=df, x=col, bins=bins, kde=kde, ax=ax, color=color)
+        ax.set_title(f"Histogram of {col}")
+        ax.set_xlabel(col)
+        ax.set_ylabel("Count")
+
+    for ax in axes[len(columns):]:
+        ax.set_visible(False)
+
+    plt.tight_layout()
+    plt.show()
+
+
 def plot_pairplot(df, columns, hue=None, corner=True, diag_kind="hist",
                   height=2, alpha=0.5):
     cols = list(columns) + ([hue] if hue and hue not in columns else [])
